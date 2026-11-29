@@ -159,22 +159,67 @@
       renderContent();
     }
 
-    function handlePredict(e) {
-      e.preventDefault();
-      profile = {
-        customerId: document.getElementById('f_id').value,
-        tenure: Number(document.getElementById('f_tenure').value),
-        monthlyCharges: Number(document.getElementById('f_charges').value),
-        contract: document.getElementById('f_contract').value,
-        internetService: document.getElementById('f_internet').value,
-        paymentMethod: document.getElementById('f_payment').value,
-        supportTickets: Number(document.getElementById('f_tickets').value),
-        techSupport: document.getElementById('f_tech').checked,
-        onlineSecurity: document.getElementById('f_sec').checked
-      };
-      document.getElementById('activeCustBadge').textContent = profile.customerId;
-      renderContent();
+ async function handlePredict(e) {
+  e.preventDefault();
+
+  profile = {
+    customerId: document.getElementById('f_id').value,
+    tenure: Number(document.getElementById('f_tenure').value),
+    monthlyCharges: Number(document.getElementById('f_charges').value),
+    contract: document.getElementById('f_contract').value,
+    internetService: document.getElementById('f_internet').value,
+    paymentMethod: document.getElementById('f_payment').value,
+    supportTickets: Number(document.getElementById('f_tickets').value),
+    techSupport: document.getElementById('f_tech').checked,
+    onlineSecurity: document.getElementById('f_sec').checked
+  };
+
+  document.getElementById('activeCustBadge').textContent = profile.customerId;
+
+  const customerData = {
+    gender: "Male",
+    SeniorCitizen: 0,
+    Partner: "Yes",
+    Dependents: "No",
+    tenure: profile.tenure,
+    PhoneService: "Yes",
+    MultipleLines: "No",
+    InternetService: profile.internetService,
+    OnlineSecurity: profile.onlineSecurity ? "Yes" : "No",
+    OnlineBackup: "No",
+    DeviceProtection: "No",
+    TechSupport: profile.techSupport ? "Yes" : "No",
+    StreamingTV: "No",
+    StreamingMovies: "No",
+    Contract: profile.contract,
+    PaperlessBilling: "Yes",
+    PaymentMethod: profile.paymentMethod,
+    MonthlyCharges: profile.monthlyCharges,
+    TotalCharges: profile.monthlyCharges * profile.tenure
+  };
+
+  try {
+    const response = await fetch(
+      "https://telecom-churn-ai-capstone.onrender.com/predict",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(customerData)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("API request failed: " + response.status);
     }
+
+    apiResult = await response.json();
+    renderContent();
+
+  } catch (error) {
+    alert("Prediction API error: " + error.message);
+    console.error(error);
+  }
+}
 
     function renderContent() {
       const el = document.getElementById('content');
