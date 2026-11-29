@@ -76,6 +76,7 @@
     let activeSection = 'overview';
     let profile = { ...PRESETS[0].profile };
     let charts = {};
+    let apiResult = null;
 
     function destroyChart(id) {
       if (charts[id]) {
