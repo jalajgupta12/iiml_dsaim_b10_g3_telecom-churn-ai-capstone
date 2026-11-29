@@ -224,7 +224,9 @@
     function renderContent() {
       const el = document.getElementById('content');
       const res = scoreCustomer(profile);
-      const mlPct = Math.round(res.mlProb * 100);
+     const mlPct = apiResult
+  ? Math.round(apiResult.churn_probability * 100)
+  : Math.round(res.mlProb * 100);
       const hybPct = Math.round(res.hybridProb * 100);
 
       if (activeSection === 'overview') {
