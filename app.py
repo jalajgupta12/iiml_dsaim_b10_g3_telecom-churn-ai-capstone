@@ -1,8 +1,10 @@
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 import pandas as pd
 import joblib
 import os
+from pathlib import Path
 from google import genai
 
 app = FastAPI(title="Telecom Churn Prediction API")
@@ -16,9 +18,22 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Load the trained ML pipeline
-model = joblib.load("churn_model.pkl")
+# Load all trained ML pipelines
+MODEL_DIR = Path("models")
 
+models = {
+    "logistic_regression": joblib.load(
+        MODEL_DIR / "logistic_regression.joblib"
+    ),
+    "decision_tree": joblib.load(
+        MODEL_DIR / "decision_tree.joblib"
+    ),
+    "random_forest": joblib.load(
+        MODEL_DIR / "random_forest.joblib"
+    ),
+}
+
+# Customer input features in the expected model order
 FEATURES = [
     "gender",
     "SeniorCitizen",
@@ -41,33 +56,55 @@ FEATURES = [
     "TotalCharges"
 ]
 
+
 @app.get("/")
 def home():
-    return {"message": "Telecom Churn Prediction API is running"}
+    return {
+        "message": "Telecom Churn Prediction API is running",
+        "models_loaded": list(models.keys())
+    }
+
 
 @app.get("/health")
 def health():
-    return {"status": "healthy", "model": "loaded"}
+    return {
+        "status": "healthy",
+        "models_loaded": list(models.keys())
+    }
+
 
 @app.post("/predict")
-def predict(customer: dict):
+def predict(customer: dict, model_name: str = "logistic_regression"):
 
+    # Validate model selection
+    if model_name not in models:
+        return {
+            "error": "Invalid model selection",
+            "available_models": list(models.keys())
+        }
+
+    selected_model = models[model_name]
+
+    # Prepare customer input
     df = pd.DataFrame([customer])
-
-    # Ensure correct feature order
     df = df[FEATURES]
 
-    prediction = int(model.predict(df)[0])
+    # Predict churn
+    prediction = int(selected_model.predict(df)[0])
 
+    # Calculate churn probability
     probability = None
-    if hasattr(model, "predict_proba"):
-        probability = float(model.predict_proba(df)[0][1])
+    if hasattr(selected_model, "predict_proba"):
+        probability = float(selected_model.predict_proba(df)[0][1])
 
     return {
+        "model_used": model_name,
         "prediction": prediction,
         "churn": "Yes" if prediction == 1 else "No",
         "churn_probability": probability
     }
+
+
 @app.post("/llm-analyze")
 def llm_analyze(customer: dict):
 
