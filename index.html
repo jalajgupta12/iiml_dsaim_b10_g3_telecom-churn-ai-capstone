@@ -114,6 +114,9 @@
     let profile = { ...PRESETS[0].profile };
     let charts = {};
     let apiResult = null;
+    let mlInsightsResult = null;
+    let selectedMlModel = 'logistic_regression';
+    let mlInsightsLoading = false;
     let llmResult = null;
     let llmLoading = false;
 
@@ -416,23 +419,73 @@ async function handleLLMAnalyze() {
       }
 
       else if (activeSection === 'ml') {
+        const modelLabels = {
+          logistic_regression: 'Logistic Regression',
+          decision_tree: 'Decision Tree',
+          random_forest: 'Random Forest'
+        };
+        const result = mlInsightsResult;
+        const probabilityPct = result && result.churn_probability != null
+          ? (result.churn_probability * 100).toFixed(1)
+          : null;
+        const riskLevel = probabilityPct == null ? null : (probabilityPct >= 65 ? 'High' : probabilityPct >= 35 ? 'Medium' : 'Low');
+
         el.innerHTML = `
-          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div><h3 class="text-base font-semibold">Random Forest Classifier (Demo)</h3><p class="text-xs text-slate-500">Predicted Class: <strong>${mlPct>=50?'Churn':'Retain'}</strong> • Probability: <strong>${mlPct}%</strong></p></div>
-              ${badgeHtml(res.mlRisk)}
+          <div class="space-y-5">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h3 class="text-base font-semibold">Live ML Model Insights</h3>
+                  <p class="mt-1 text-xs text-slate-500">Select a trained model and run a prediction against the deployed API.</p>
+                </div>
+                <div class="flex flex-wrap items-end gap-3">
+                  <div>
+                    <label for="mlModelSelect" class="mb-1 block text-xs font-medium text-slate-700">ML Model</label>
+                    <select id="mlModelSelect" onchange="changeMlModel(this.value)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                      <option value="logistic_regression" ${selectedMlModel==='logistic_regression'?'selected':''}>Logistic Regression</option>
+                      <option value="decision_tree" ${selectedMlModel==='decision_tree'?'selected':''}>Decision Tree</option>
+                      <option value="random_forest" ${selectedMlModel==='random_forest'?'selected':''}>Random Forest</option>
+                    </select>
+                  </div>
+                  <button onclick="runMlInsightsPrediction()" ${mlInsightsLoading?'disabled':''} class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+                    ${mlInsightsLoading?'Running prediction...':'Run Prediction'}
+                  </button>
+                </div>
+              </div>
+              <div class="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+                <strong>Customer:</strong> ${profile.customerId} &nbsp; • &nbsp;
+                <strong>Tenure:</strong> ${profile.tenure} months &nbsp; • &nbsp;
+                <strong>Contract:</strong> ${profile.contract}
+              </div>
             </div>
-            <div class="mt-4 h-72"><canvas id="mlBar"></canvas></div>
+            ${mlInsightsLoading ? `
+              <div class="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+                <p class="font-semibold text-indigo-600">Calling the prediction API...</p>
+              </div>` : result && result.error ? `<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Prediction API error: ${result.error}</div>` : result ? `
+              <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                  <div>
+                    <p class="text-xs font-semibold uppercase text-slate-500">${modelLabels[result.model_used] || result.model_used}</p>
+                    <p class="mt-1 text-3xl font-bold ${result.churn==='Yes'?'text-rose-600':'text-emerald-600'}">${result.churn==='Yes'?'Churn predicted':'Retention predicted'}</p>
+                    <p class="mt-2 text-sm text-slate-600">Churn probability: <strong>${probabilityPct}%</strong></p>
+                  </div>
+                  ${badgeHtml(riskLevel)}
+                </div>
+                <div class="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="${riskLevel==='High'?'bg-rose-500':riskLevel==='Medium'?'bg-amber-500':'bg-emerald-500'} h-full rounded-full" style="width:${probabilityPct}%"></div>
+                </div>
+                <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div class="rounded-lg bg-slate-50 p-4"><p class="text-xs text-slate-500">Model</p><p class="mt-1 font-semibold">${modelLabels[result.model_used] || result.model_used}</p></div>
+                  <div class="rounded-lg bg-slate-50 p-4"><p class="text-xs text-slate-500">Predicted class</p><p class="mt-1 font-semibold">${result.prediction===1?'Churn (1)':'No Churn (0)'}</p></div>
+                  <div class="rounded-lg bg-slate-50 p-4"><p class="text-xs text-slate-500">Probability</p><p class="mt-1 font-semibold">${probabilityPct}%</p></div>
+                </div>
+                <p class="mt-4 text-xs text-slate-500">This probability is the selected model's output for the customer profile, not a certainty of future churn.</p>
+              </div>` : `
+              <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                <p class="font-medium text-slate-700">No live ML prediction yet</p>
+                <p class="mt-2 text-sm text-slate-500">Click Run Prediction to score this customer with the selected model.</p>
+              </div>`}
           </div>`;
-        destroyChart('mlBar');
-        charts['mlBar'] = new Chart(document.getElementById('mlBar'), {
-          type: 'bar',
-          data: {
-            labels: res.factors.map(f => f.name),
-            datasets: [{ label: 'Log-Odds Risk Contribution', data: res.factors.map(f => f.impact), backgroundColor: res.factors.map(f => f.impact >= 0 ? '#ef4444' : '#10b981') }]
-          },
-          options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
-        });
       }
 
       else if (activeSection === 'llm') {
