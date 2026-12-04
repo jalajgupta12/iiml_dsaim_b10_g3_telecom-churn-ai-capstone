@@ -338,6 +338,8 @@
         renderContent();
       } finally {
         predictionLoading = false;
+        // Refresh after clearing the loading flag so the button resets.
+        renderContent();
       }
     }
 
