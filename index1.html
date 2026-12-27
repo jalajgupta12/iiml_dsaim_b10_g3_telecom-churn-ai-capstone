@@ -1,1 +1,674 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChurnWise AI | Capstone Project</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+  <!-- Login Screen -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex min-h-screen items-center justify-center bg-slate-950 p-4">
+    <div class="grid w-full max-w-5xl overflow-hidden rounded-2xl bg-white shadow-2xl md:grid-cols-2">
+      <div class="hidden flex-col justify-between bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-950 p-10 text-white md:flex">
+        <div>
+          <p class="mb-4 inline-flex rounded-full border border-indigo-300/30 bg-indigo-400/10 px-3 py-1 text-xs font-semibold tracking-widest text-indigo-200">CAPSTONE PROJECT</p>
+          <h1 class="text-4xl font-bold tracking-tight">ChurnWise AI</h1>
+          <p class="mt-4 text-lg text-slate-300">AI-Powered Customer Churn Prediction &amp; Retention Intelligence</p>
+        </div>
+        <div class="mt-10">
+          <p class="text-sm font-semibold text-indigo-200">Data Science &amp; AI for Managers</p>
+          <p class="mt-2 text-sm text-slate-300">Indian Institute of Management Lucknow</p>
+          <p class="mt-2 text-sm text-slate-300">Batch 10 &nbsp;•&nbsp; Group 3</p>
+          <p class="mt-8 text-xs text-slate-400">Machine Learning &nbsp;•&nbsp; Generative AI</p>
+        </div>
+      </div>
+      <div class="p-8 sm:p-10">
+        <div class="mb-8 md:hidden">
+          <p class="mb-2 text-xs font-bold tracking-widest text-indigo-600">CAPSTONE PROJECT</p>
+          <h1 class="text-2xl font-bold text-slate-900">ChurnWise AI</h1>
+          <p class="mt-1 text-sm text-slate-500">IIM Lucknow • Data Science &amp; AI for Managers</p>
+          <p class="mt-1 text-xs text-slate-500">Batch 10 • Group 3</p>
+          <p class="mt-3 text-xs text-slate-500">AI-Powered Customer Churn Prediction &amp; Retention Intelligence</p>
+        </div>
+        <h2 class="text-2xl font-bold text-slate-900">Welcome</h2>
+        <p class="mt-2 text-sm text-slate-500">Sign in to explore the churn intelligence dashboard.</p>
+        <form id="loginForm" class="mt-8 space-y-4">
+          <div><label for="loginUsername" class="mb-1 block text-sm font-medium text-slate-700">Username</label><input id="loginUsername" autocomplete="username" required class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Enter username" /></div>
+          <div><label for="loginPassword" class="mb-1 block text-sm font-medium text-slate-700">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required class="w-full rounded-lg border border-slate-300 px-3 py-2.5 outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100" placeholder="Enter password" /></div>
+          <p id="loginError" class="hidden text-sm text-red-600">Incorrect username or password.</p>
+          <button type="submit" class="w-full rounded-lg bg-indigo-600 py-3 font-semibold text-white transition hover:bg-indigo-700">Sign In</button>
+        </form>
+        <p class="mt-6 text-center text-xs text-slate-400">Capstone Project • Indian Institute of Management Lucknow</p>
+          <p class="mt-1 text-center text-xs text-slate-400">Batch 10 • Group 3</p>
+        <p class="mt-2 text-center text-[11px] text-slate-400">Academic prototype for learning and demonstration.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" style="display:none" class="flex min-h-screen flex-col lg:flex-row">
+    <!-- Sidebar -->
+    <aside class="w-full bg-slate-950 text-slate-100 lg:w-72 lg:shrink-0">
+      <div class="border-b border-slate-800 px-5 py-5">
+        <h1 class="text-sm font-bold tracking-tight text-white">ChurnWise AI</h1>
+        <p class="text-[11px] font-medium text-indigo-300">Intelligence Suite (Preview)</p>
+      </div>
+      <nav id="nav" class="flex flex-row gap-1 overflow-x-auto p-3 lg:flex-col"></nav>
+      <div class="hidden border-t border-slate-800 p-4 lg:block">
+        <div class="rounded-lg bg-slate-900 p-3.5 ring-1 ring-slate-800">
+          <p class="text-[10px] font-semibold uppercase tracking-wider text-indigo-400">IIM Lucknow Capstone</p>
+          <p class="mt-1 text-xs font-medium text-slate-200">Data Science &amp; AI for Managers</p>
+          <p class="mt-1 text-[11px] text-slate-400">Batch 10 • Group 3</p>
+          <p class="mt-1 text-[11px] text-slate-400">Educational prototype (Demo Mode).</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex flex-1 flex-col">
+      <header class="border-b border-slate-200 bg-white px-6 py-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="pageTitle" class="text-lg font-bold text-slate-900">Executive Overview</h2>
+            <p id="pageDesc" class="text-xs text-slate-500">Portfolio KPIs, churn distribution, and champion model performance.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="activeCustBadge" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700">CUST-88412</span>
+            <span class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-medium text-indigo-700">Demo Simulation</span>
+            <button onclick="logout()" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <main id="content" class="mx-auto w-full max-w-7xl flex-1 p-5 sm:p-6"></main>
+    </div>
+  </div>
+
+  <script>
+    const SECTIONS = [
+      { id: 'overview', label: 'Executive Overview', desc: 'Portfolio KPIs, churn distribution, and champion model performance.' },
+      { id: 'prediction', label: 'Churn Prediction', desc: 'Score customer profiles using the available prediction workflow.' },
+      { id: 'ml', label: 'ML Insights', desc: 'Traditional ML probability and key feature drivers.' },
+      { id: 'llm', label: 'LLM Insights', desc: 'Customer-friendly explanation, root causes, and retention actions.' },
+      { id: 'comparison', label: 'Model Comparison', desc: 'Logistic Regression, Decision Tree, Random Forest and LLM Pilot.' },
+    ];
+
+    const PRESETS = [
+      {
+        label: 'High-Risk Fiber Churner',
+        profile: { customerId: 'CUST-88412', tenure: 4, monthlyCharges: 96.5, contract: 'Month-to-month', internetService: 'Fiber optic', paymentMethod: 'Electronic check', techSupport: false, onlineSecurity: false, supportTickets: 3 }
+      },
+      {
+        label: 'Borderline Mid-Tenure',
+        profile: { customerId: 'CUST-53109', tenure: 18, monthlyCharges: 64.0, contract: 'Month-to-month', internetService: 'DSL', paymentMethod: 'Mailed check', techSupport: true, onlineSecurity: false, supportTickets: 1 }
+      },
+      {
+        label: 'Loyal Two-Year Subscriber',
+        profile: { customerId: 'CUST-10294', tenure: 54, monthlyCharges: 78.25, contract: 'Two year', internetService: 'Fiber optic', paymentMethod: 'Credit card (automatic)', techSupport: true, onlineSecurity: true, supportTickets: 0 }
+      }
+    ];
+
+    let activeSection = 'overview';
+    let profile = { ...PRESETS[0].profile };
+    let charts = {};
+    let apiResult = null;
+    let mlInsightsResult = null;
+    let selectedMlModel = 'logistic_regression';
+    let mlInsightsLoading = false;
+    let llmResult = null;
+    let llmLoading = false;
+
+    function destroyChart(id) {
+      if (charts[id]) {
+        charts[id].destroy();
+        delete charts[id];
+      }
+    }
+
+    function scoreCustomer(p) {
+      let z = -0.95;
+      const factors = [];
+
+      const cImp = p.contract === 'Month-to-month' ? 1.05 : p.contract === 'One year' ? -0.45 : -1.25;
+      z += cImp; factors.push({ name: 'Contract Type', val: p.contract, impact: cImp });
+
+      const tImp = p.tenure <= 6 ? 0.85 : p.tenure <= 18 ? 0.22 : p.tenure <= 36 ? -0.35 : -0.95;
+      z += tImp; factors.push({ name: 'Tenure', val: p.tenure + ' mo', impact: tImp });
+
+      const mImp = p.monthlyCharges >= 85 ? 0.52 : p.monthlyCharges >= 65 ? 0.18 : -0.24;
+      z += mImp; factors.push({ name: 'Monthly Charges', val: '$' + p.monthlyCharges, impact: mImp });
+
+      const iImp = p.internetService === 'Fiber optic' ? 0.48 : p.internetService === 'DSL' ? -0.15 : -0.55;
+      z += iImp; factors.push({ name: 'Internet Service', val: p.internetService, impact: iImp });
+
+      const payImp = p.paymentMethod === 'Electronic check' ? 0.44 : p.paymentMethod === 'Mailed check' ? 0.08 : -0.28;
+      z += payImp; factors.push({ name: 'Payment Method', val: p.paymentMethod, impact: payImp });
+
+      const tsImp = p.techSupport ? -0.32 : 0.28;
+      z += tsImp; factors.push({ name: 'Tech Support', val: p.techSupport ? 'Active' : 'None', impact: tsImp });
+
+      const stImp = p.supportTickets >= 3 ? 0.55 : p.supportTickets >= 1 ? 0.16 : -0.12;
+      z += stImp; factors.push({ name: 'Support Tickets', val: p.supportTickets + ' (90d)', impact: stImp });
+
+      if (!p.onlineSecurity) z += 0.24;
+
+      const mlProb = Math.min(0.96, Math.max(0.04, 1 / (1 + Math.exp(-z))));
+      const hybridProb = Math.min(0.97, Math.max(0.03, mlProb + (p.supportTickets >= 2 ? 0.04 : -0.01)));
+      const risk = (prob) => prob >= 0.65 ? 'High' : prob >= 0.35 ? 'Medium' : 'Low';
+
+      return {
+        mlProb,
+        mlRisk: risk(mlProb),
+        hybridProb,
+        hybridRisk: risk(hybridProb),
+        factors: factors.sort((a, b) => Math.abs(b.impact) - Math.abs(a.impact))
+      };
+    }
+
+    function badgeHtml(level) {
+      const map = {
+        High: 'bg-rose-50 text-rose-700 border-rose-200',
+        Medium: 'bg-amber-50 text-amber-700 border-amber-200',
+        Low: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      };
+      return `<span class="inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${map[level]}">${level} Risk</span>`;
+    }
+
+
+    function changeMlModel(modelName) {
+      selectedMlModel = modelName;
+      mlInsightsResult = null;
+      renderContent();
+    }
+
+    async function runMlInsightsPrediction() {
+      if (mlInsightsLoading) return;
+      mlInsightsLoading = true;
+      mlInsightsResult = null;
+      renderContent();
+      const customerData = {
+        gender: "Male", SeniorCitizen: 0, Partner: "Yes", Dependents: "No",
+        tenure: profile.tenure, PhoneService: "Yes", MultipleLines: "No",
+        InternetService: profile.internetService,
+        OnlineSecurity: profile.onlineSecurity ? "Yes" : "No",
+        OnlineBackup: "No", DeviceProtection: "No",
+        TechSupport: profile.techSupport ? "Yes" : "No", StreamingTV: "No", StreamingMovies: "No",
+        Contract: profile.contract, PaperlessBilling: "Yes", PaymentMethod: profile.paymentMethod,
+        MonthlyCharges: profile.monthlyCharges, TotalCharges: profile.monthlyCharges * profile.tenure
+      };
+      try {
+        const response = await fetch("https://telecom-churn-ai-capstone.onrender.com/predict?model_name=" + encodeURIComponent(selectedMlModel), {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(customerData)
+        });
+        if (!response.ok) throw new Error("API request failed: " + response.status + " " + response.statusText);
+        mlInsightsResult = await response.json();
+      } catch (error) {
+        mlInsightsResult = { error: error.message || String(error) };
+      } finally {
+        mlInsightsLoading = false;
+        renderContent();
+      }
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('nav');
+      nav.innerHTML = SECTIONS.map(s => `
+        <button onclick="switchSection('${s.id}')" class="whitespace-nowrap rounded-lg px-3 py-2 text-left text-xs font-medium transition ${
+          activeSection === s.id ? 'bg-indigo-600/25 text-white ring-1 ring-indigo-500/40' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
+        }">${s.label}</button>
+      `).join('');
+    }
+
+    function switchSection(id) {
+      activeSection = id;
+      const meta = SECTIONS.find(s => s.id === id);
+      document.getElementById('pageTitle').textContent = meta.label;
+      document.getElementById('pageDesc').textContent = meta.desc;
+      document.getElementById('activeCustBadge').textContent = profile.customerId;
+      renderNav();
+      renderContent();
+    }
+
+    function applyPreset(idx) {
+      profile = { ...PRESETS[idx].profile };
+      document.getElementById('activeCustBadge').textContent = profile.customerId;
+      renderContent();
+    }
+
+    let predictionLoading = false;
+
+    async function handlePredict(e) {
+      e.preventDefault();
+      if (predictionLoading) return;
+
+      const form = e.currentTarget;
+      const submitButton = form.querySelector('button[type="submit"]');
+
+      const tenure = Number(document.getElementById('f_tenure').value);
+      const monthlyCharges = Number(document.getElementById('f_charges').value);
+      const supportTickets = Number(document.getElementById('f_tickets').value);
+
+      if (!Number.isFinite(tenure) || tenure < 1 || tenure > 72 ||
+          !Number.isFinite(monthlyCharges) || monthlyCharges <= 0 ||
+          !Number.isFinite(supportTickets) || supportTickets < 0) {
+        alert('Please enter valid values: tenure 1–72 months, monthly charges above 0, and tickets 0 or more.');
+        return;
+      }
+
+      profile = {
+        customerId: document.getElementById('f_id').value.trim() || 'CUSTOMER',
+        tenure,
+        monthlyCharges,
+        contract: document.getElementById('f_contract').value,
+        internetService: document.getElementById('f_internet').value,
+        paymentMethod: document.getElementById('f_payment').value,
+        supportTickets,
+        techSupport: document.getElementById('f_tech').checked,
+        onlineSecurity: document.getElementById('f_sec').checked
+      };
+
+      document.getElementById('activeCustBadge').textContent = profile.customerId;
+      predictionLoading = true;
+      apiResult = null;
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Predicting...';
+      }
+
+      const customerData = {
+        gender: "Male",
+        SeniorCitizen: 0,
+        Partner: "Yes",
+        Dependents: "No",
+        tenure: profile.tenure,
+        PhoneService: "Yes",
+        MultipleLines: "No",
+        InternetService: profile.internetService,
+        OnlineSecurity: profile.onlineSecurity ? "Yes" : "No",
+        OnlineBackup: "No",
+        DeviceProtection: "No",
+        TechSupport: profile.techSupport ? "Yes" : "No",
+        StreamingTV: "No",
+        StreamingMovies: "No",
+        Contract: profile.contract,
+        PaperlessBilling: "Yes",
+        PaymentMethod: profile.paymentMethod,
+        MonthlyCharges: profile.monthlyCharges,
+        TotalCharges: Number((profile.monthlyCharges * profile.tenure).toFixed(2))
+      };
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 30000);
+        let response;
+        try {
+          response = await fetch(
+            'https://telecom-churn-ai-capstone.onrender.com/predict?model_name=' +
+              encodeURIComponent(selectedMlModel),
+            {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(customerData),
+              signal: controller.signal
+            }
+          );
+        } finally {
+          clearTimeout(timeoutId);
+        }
+
+        const responseBody = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const detail = responseBody.detail || responseBody.message || response.statusText;
+          throw new Error('Prediction API returned ' + response.status + ': ' + detail);
+        }
+
+        apiResult = responseBody;
+        renderContent();
+      } catch (error) {
+        apiResult = {
+          error: error.name === 'AbortError'
+            ? 'The prediction service took too long. Please try again in a moment.'
+            : (error.message || 'Unable to reach the prediction service.')
+        };
+        renderContent();
+      } finally {
+        predictionLoading = false;
+        // Refresh after clearing the loading flag so the button resets.
+        renderContent();
+      }
+    }
+
+
+async function handleLLMAnalyze() {
+  llmLoading = true;
+  llmResult = null;
+  renderContent();
+
+  const customerData = {
+    customerId: profile.customerId,
+    tenure: profile.tenure,
+    MonthlyCharges: profile.monthlyCharges,
+    TotalCharges: profile.monthlyCharges * profile.tenure,
+    Contract: profile.contract,
+    InternetService: profile.internetService,
+    PaymentMethod: profile.paymentMethod,
+    TechSupport: profile.techSupport ? "Yes" : "No",
+    OnlineSecurity: profile.onlineSecurity ? "Yes" : "No",
+    SupportTickets90Days: profile.supportTickets
+  };
+
+  try {
+    const response = await fetch(
+      "https://telecom-churn-ai-capstone.onrender.com/llm-analyze",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(customerData)
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error("Gemini API request failed: " + response.status);
+    }
+
+    const result = await response.json();
+    llmResult = result.analysis;
+  } catch (error) {
+    llmResult = "Error generating Gemini analysis: " + error.message;
+  } finally {
+    llmLoading = false;
+    renderContent();
+  }
+}
+
+    function renderContent() {
+      const el = document.getElementById('content');
+      const res = scoreCustomer(profile);
+     const mlPct = apiResult
+  ? Math.round(apiResult.churn_probability * 100)
+  : Math.round(res.mlProb * 100);
+      const hybPct = Math.round(res.hybridProb * 100);
+
+      if (activeSection === 'overview') {
+        el.innerHTML = `
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-medium uppercase text-slate-500">Customers Analyzed</p><p class="mt-2 text-2xl font-bold tabular-nums">7,043</p><p class="mt-2 text-xs text-slate-500">Full Telco cohort (demo)</p></div>
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-medium uppercase text-slate-500">Overall Churn Rate</p><p class="mt-2 text-2xl font-bold text-amber-600 tabular-nums">26.5%</p><p class="mt-2 text-xs text-slate-500">1,869 churned accounts</p></div>
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-medium uppercase text-slate-500">High-Risk Customers</p><p class="mt-2 text-2xl font-bold text-rose-600 tabular-nums">1,142</p><p class="mt-2 text-xs text-slate-500">Probability ≥ 65%</p></div>
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"><p class="text-xs font-medium uppercase text-slate-500">Random Forest Model</p><p class="mt-2 text-2xl font-bold text-emerald-600 tabular-nums">65.5% F1</p><p class="mt-2 text-xs text-slate-500">Notebook benchmark</p></div>
+          </div>
+          <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-7">
+              <h3 class="mb-3 text-base font-semibold">Churn Distribution by Contract Type</h3>
+              <div class="h-64"><canvas id="contractChart"></canvas></div>
+            </div>
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+              <h3 class="mb-3 text-base font-semibold">Portfolio Risk Segmentation</h3>
+              <div class="h-64"><canvas id="riskDonut"></canvas></div>
+            </div>
+          </div>`;
+        destroyChart('contractChart');
+        charts['contractChart'] = new Chart(document.getElementById('contractChart'), {
+          type: 'bar',
+          data: {
+            labels: ['Month-to-month', 'One year', 'Two year'],
+            datasets: [
+              { label: 'Retained', data: [2220, 1307, 1647], backgroundColor: '#4f46e5' },
+              { label: 'Churned', data: [1655, 166, 48], backgroundColor: '#ef4444' }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+        destroyChart('riskDonut');
+        charts['riskDonut'] = new Chart(document.getElementById('riskDonut'), {
+          type: 'doughnut',
+          data: {
+            labels: ['Low Risk (<35%)', 'Medium Risk (35–64%)', 'High Risk (≥65%)'],
+            datasets: [{ data: [4216, 1685, 1142], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      else if (activeSection === 'prediction') {
+        el.innerHTML = `
+          <div class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-white p-4">
+            <span class="mr-2 text-xs font-semibold uppercase text-slate-500">Demo Personas:</span>
+            ${PRESETS.map((pr, i) => `<button onclick="applyPreset(${i})" class="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium hover:bg-indigo-50 hover:text-indigo-700">${pr.label}</button>`).join('')}
+          </div>
+          <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <form onsubmit="handlePredict(event)" class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
+              <h3 class="border-b border-slate-100 pb-2 text-base font-semibold">Customer Profile</h3>
+              <div class="grid grid-cols-2 gap-3 text-xs">
+                <div><label class="font-medium">Customer ID</label><input id="f_id" value="${profile.customerId}" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2" /></div>
+                <div><label class="font-medium">Tenure (Months)</label><input id="f_tenure" type="number" min="1" max="72" value="${profile.tenure}" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2" /></div>
+                <div><label class="font-medium">Monthly Charges ($)</label><input id="f_charges" type="number" step="0.5" value="${profile.monthlyCharges}" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2" /></div>
+                <div><label class="font-medium">Tickets (90d)</label><input id="f_tickets" type="number" min="0" max="10" value="${profile.supportTickets}" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2" /></div>
+                <div><label class="font-medium">Contract</label>
+                  <select id="f_contract" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2">
+                    ${['Month-to-month','One year','Two year'].map(o => `<option ${profile.contract===o?'selected':''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+                <div><label class="font-medium">Internet</label>
+                  <select id="f_internet" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2">
+                    ${['Fiber optic','DSL','No'].map(o => `<option ${profile.internetService===o?'selected':''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="col-span-2"><label class="font-medium">Payment Method</label>
+                  <select id="f_payment" class="mt-1 w-full rounded-lg border border-slate-300 px-2.5 py-2">
+                    ${['Electronic check','Mailed check','Bank transfer (automatic)','Credit card (automatic)'].map(o => `<option ${profile.paymentMethod===o?'selected':''}>${o}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+              <div class="flex gap-4 text-xs">
+                <label class="flex items-center gap-2"><input id="f_tech" type="checkbox" ${profile.techSupport?'checked':''}/> Tech Support</label>
+                <label class="flex items-center gap-2"><input id="f_sec" type="checkbox" ${profile.onlineSecurity?'checked':''}/> Online Security</label>
+              </div>
+              <button type="submit" ${predictionLoading ? 'disabled' : ''} class="w-full rounded-lg bg-indigo-600 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60">${predictionLoading ? 'Predicting...' : 'Predict Churn Risk'}</button>
+            </form>
+            <div class="space-y-4 lg:col-span-7">
+              <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <p class="text-xs font-semibold uppercase text-slate-500">${apiResult && !apiResult.error ? "Live ML Prediction" : "Churn Risk (Illustrative Estimate)"}</p>
+                    <p class="mt-1 text-3xl font-bold tabular-nums">${hybPct}% <span class="text-sm font-normal text-slate-500">(ML Base: ${mlPct}%)</span></p>
+                  </div>
+                  ${badgeHtml(res.hybridRisk)}
+                </div>
+                <div class="mt-4 h-2.5 w-full rounded-full bg-slate-100">
+                  <div class="h-full rounded-full ${res.hybridRisk==='High'?'bg-rose-500':res.hybridRisk==='Medium'?'bg-amber-500':'bg-emerald-500'}" style="width:${hybPct}%"></div>
+                </div>
+                ${apiResult && apiResult.error
+                  ? `<p class="mt-3 rounded-lg bg-rose-50 p-3 text-xs text-rose-700">${apiResult.error}</p>`
+                  : apiResult
+                    ? `<div class="mt-3 rounded-lg bg-indigo-50 p-3 text-sm text-indigo-900">
+                        <strong>Live model result:</strong> ${apiResult.churn || (apiResult.prediction === 1 ? 'Yes' : 'No')} churn
+                        <span class="ml-2">(${Math.round(Number(apiResult.churn_probability) * 100)}% estimated probability)</span>
+                        <p class="mt-1 text-xs text-indigo-700">Model: ${apiResult.model_used || selectedMlModel}</p>
+                      </div>`
+                    : ''}
+              </div>
+              <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <h3 class="text-sm font-semibold">Top ML Drivers for ${profile.customerId}</h3>
+                <div class="mt-3 space-y-2">
+                  ${res.factors.slice(0,5).map(f => `
+                    <div class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs">
+                      <span><strong>${f.name}</strong> (${f.val})</span>
+                      <span class="font-bold tabular-nums ${f.impact>=0?'text-rose-600':'text-emerald-600'}">${f.impact>0?'+':''}${f.impact.toFixed(2)}</span>
+                    </div>`).join('')}
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      else if (activeSection === 'ml') {
+        const modelLabels = {
+          logistic_regression: 'Logistic Regression',
+          decision_tree: 'Decision Tree',
+          random_forest: 'Random Forest'
+        };
+        const result = mlInsightsResult;
+        const probabilityPct = result && result.churn_probability != null
+          ? (result.churn_probability * 100).toFixed(1)
+          : null;
+        const riskLevel = probabilityPct == null ? null : (probabilityPct >= 65 ? 'High' : probabilityPct >= 35 ? 'Medium' : 'Low');
+
+        el.innerHTML = `
+          <div class="space-y-5">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h3 class="text-base font-semibold">Live ML Model Insights</h3>
+                  <p class="mt-1 text-xs text-slate-500">Select a trained model and run a prediction against the deployed API.</p>
+                </div>
+                <div class="flex flex-wrap items-end gap-3">
+                  <div>
+                    <label for="mlModelSelect" class="mb-1 block text-xs font-medium text-slate-700">ML Model</label>
+                    <select id="mlModelSelect" onchange="changeMlModel(this.value)" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+                      <option value="logistic_regression" ${selectedMlModel==='logistic_regression'?'selected':''}>Logistic Regression</option>
+                      <option value="decision_tree" ${selectedMlModel==='decision_tree'?'selected':''}>Decision Tree</option>
+                      <option value="random_forest" ${selectedMlModel==='random_forest'?'selected':''}>Random Forest</option>
+                    </select>
+                  </div>
+                  <button onclick="runMlInsightsPrediction()" ${mlInsightsLoading?'disabled':''} class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+                    ${mlInsightsLoading?'Running prediction...':'Run Prediction'}
+                  </button>
+                </div>
+              </div>
+              <div class="mt-4 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+                <strong>Customer:</strong> ${profile.customerId} &nbsp; • &nbsp;
+                <strong>Tenure:</strong> ${profile.tenure} months &nbsp; • &nbsp;
+                <strong>Contract:</strong> ${profile.contract}
+              </div>
+            </div>
+            ${mlInsightsLoading ? `
+              <div class="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-sm">
+                <p class="font-semibold text-indigo-600">Calling the prediction API...</p>
+              </div>` : result && result.error ? `<div class="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">Prediction API error: ${result.error}</div>` : result ? `
+              <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                  <div>
+                    <p class="text-xs font-semibold uppercase text-slate-500">${modelLabels[result.model_used] || result.model_used}</p>
+                    <p class="mt-1 text-3xl font-bold ${result.churn==='Yes'?'text-rose-600':'text-emerald-600'}">${result.churn==='Yes'?'Churn predicted':'Retention predicted'}</p>
+                    <p class="mt-2 text-sm text-slate-600">Churn probability: <strong>${probabilityPct}%</strong></p>
+                  </div>
+                  ${badgeHtml(riskLevel)}
+                </div>
+                <div class="mt-4 h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                  <div class="${riskLevel==='High'?'bg-rose-500':riskLevel==='Medium'?'bg-amber-500':'bg-emerald-500'} h-full rounded-full" style="width:${probabilityPct}%"></div>
+                </div>
+                <div class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div class="rounded-lg bg-slate-50 p-4"><p class="text-xs text-slate-500">Model</p><p class="mt-1 font-semibold">${modelLabels[result.model_used] || result.model_used}</p></div>
+                  <div class="rounded-lg bg-slate-50 p-4"><p class="text-xs text-slate-500">Predicted class</p><p class="mt-1 font-semibold">${result.prediction===1?'Churn (1)':'No Churn (0)'}</p></div>
+                  <div class="rounded-lg bg-slate-50 p-4"><p class="text-xs text-slate-500">Probability</p><p class="mt-1 font-semibold">${probabilityPct}%</p></div>
+                </div>
+                <p class="mt-4 text-xs text-slate-500">This probability is the selected model's output for the customer profile, not a certainty of future churn.</p>
+              </div>` : `
+              <div class="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
+                <p class="font-medium text-slate-700">No live ML prediction yet</p>
+                <p class="mt-2 text-sm text-slate-500">Click Run Prediction to score this customer with the selected model.</p>
+              </div>`}
+          </div>`;
+      }
+
+      else if (activeSection === 'llm') {
+        el.innerHTML = `
+          <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-base font-semibold">Gemini LLM Customer Analysis</h3>
+                <p class="text-xs text-slate-500 mt-1">AI-generated customer churn analysis and retention recommendations</p>
+              </div>
+              <button onclick="handleLLMAnalyze()" ${llmLoading ? 'disabled' : ''} class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-50">
+                ${llmLoading ? 'Analyzing...' : 'Generate Gemini Analysis'}
+              </button>
+            </div>
+            <div class="rounded-lg border border-indigo-100 bg-indigo-50/60 p-4 text-sm text-slate-700">
+              <strong>Customer:</strong> ${profile.customerId} |
+              <strong>Tenure:</strong> ${profile.tenure} months |
+              <strong>Monthly Charges:</strong> $${profile.monthlyCharges} |
+              <strong>Contract:</strong> ${profile.contract}
+            </div>
+            ${
+              llmLoading
+              ? `<div class="py-10 text-center"><div class="text-lg font-semibold text-indigo-600">Gemini is analyzing the customer...</div><p class="mt-2 text-sm text-slate-500">Generating risk factors and retention recommendations</p></div>`
+              : llmResult
+                ? `<div class="rounded-xl border border-slate-200 bg-slate-50 p-5"><h4 class="mb-4 font-semibold text-slate-900">Gemini Analysis</h4><div class="whitespace-pre-wrap text-sm leading-7 text-slate-700">${llmResult.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div></div>`
+                : `<div class="rounded-xl border border-dashed border-slate-300 p-10 text-center"><p class="text-sm font-medium text-slate-700">Ready to analyze</p><p class="mt-2 text-xs text-slate-500">Click Generate Gemini Analysis to receive AI-generated churn insights.</p></div>`
+            }
+          </div>`;
+      }
+      else if (activeSection === 'comparison') {
+        el.innerHTML = `
+          <div class="space-y-6">
+            <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+              <h3 class="mb-3 text-base font-semibold">Model Performance Benchmark</h3>
+              <div class="h-72"><canvas id="compChart"></canvas></div>
+            </div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+              <table class="min-w-full divide-y divide-slate-200 text-left text-xs">
+                <thead class="bg-slate-50"><tr><th class="px-4 py-3">Model</th><th class="px-4 py-3">Accuracy</th><th class="px-4 py-3">Precision</th><th class="px-4 py-3">Recall</th><th class="px-4 py-3">F1 Score</th><th class="px-4 py-3">ROC-AUC</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="px-4 py-3 font-semibold">Logistic Regression</td><td class="px-4 py-3">79.8%</td><td class="px-4 py-3">65.4%</td><td class="px-4 py-3">54.8%</td><td class="px-4 py-3">59.6%</td><td class="px-4 py-3">0.841</td></tr>
+                  <tr><td class="px-4 py-3 font-semibold">Decision Tree</td><td class="px-4 py-3">76.5%</td><td class="px-4 py-3">58.2%</td><td class="px-4 py-3">52.1%</td><td class="px-4 py-3">55.0%</td><td class="px-4 py-3">0.768</td></tr>
+                  <tr><td class="px-4 py-3 font-semibold">Random Forest</td><td class="px-4 py-3">82.4%</td><td class="px-4 py-3">70.1%</td><td class="px-4 py-3">61.5%</td><td class="px-4 py-3">65.5%</td><td class="px-4 py-3">0.867</td></tr>
+                  <tr><td class="px-4 py-3 font-semibold">LLM-Only Pilot</td><td class="px-4 py-3">74.2%</td><td class="px-4 py-3">53.8%</td><td class="px-4 py-3">68.4%</td><td class="px-4 py-3">60.2%</td><td class="px-4 py-3">N/A*</td></tr>
+                  
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+        destroyChart('compChart');
+        charts['compChart'] = new Chart(document.getElementById('compChart'), {
+          type: 'bar',
+          data: {
+            labels: ['Logistic Reg.', 'Decision Tree', 'Random Forest', 'LLM Pilot'],
+            datasets: [
+              { label: 'Accuracy %', data: [79.8, 76.5, 82.4, 74.2], backgroundColor: '#64748b' },
+              { label: 'F1 Score %', data: [59.6, 55.0, 65.5, 60.2], backgroundColor: '#4f46e5' }
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 40, max: 100 } } }
+        });
+      }
+    }
+
+    function login(event) {
+      event.preventDefault();
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      if (username === 'demouser' && password === 'demouser') {
+        sessionStorage.setItem('telecomChurnDemoLoggedIn', 'true');
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('appShell').style.display = 'flex';
+        document.getElementById('loginError').classList.add('hidden');
+      } else {
+        document.getElementById('loginError').classList.remove('hidden');
+      }
+    }
+
+    function logout() {
+      sessionStorage.removeItem('telecomChurnDemoLoggedIn');
+      document.getElementById('appShell').style.display = 'none';
+      document.getElementById('loginScreen').style.display = 'flex';
+      document.getElementById('loginPassword').value = '';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', login);
+    if (sessionStorage.getItem('telecomChurnDemoLoggedIn') === 'true') {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('appShell').style.display = 'flex';
+    }
+
+    renderNav();
+    renderContent();
+  </script>
+</body>
+</html>
